@@ -78,7 +78,14 @@ test("all ten SDKs read public BTC perpetual quotes and funding", async () => {
     .get("/derivatives/api/v3/tickers/PF_XBTUSD")
     .reply(200, {
       result: "success",
-      ticker: { symbol: "pf_xbtusd", last: 101, bid: 100, ask: 102, fundingRate: 0.001 },
+      ticker: {
+        symbol: "pf_xbtusd",
+        last: 101,
+        bid: 100,
+        ask: 102,
+        fundingRate: 0.1,
+        relativeFundingRate: 0.001,
+      },
     });
   nock("https://api.hbdm.com")
     .get("/linear-swap-ex/market/detail/merged")
@@ -130,7 +137,12 @@ test("all ten SDKs read public BTC perpetual quotes and funding", async () => {
   assert.deepEqual(nock.pendingMocks(), []);
   assert.equal(new Set(results.map((r) => r.venue)).size, 10);
   for (const result of results) {
-    assert.deepEqual(result.quote, { last: 101, bid: 100, ask: 102, funding: 0.001 }, result.venue);
+    const extra = result.venue === "kraken" ? { fundingAbsolute: 0.1 } : {};
+    assert.deepEqual(
+      result.quote,
+      { last: 101, bid: 100, ask: 102, funding: 0.001, ...extra },
+      result.venue,
+    );
   }
 });
 

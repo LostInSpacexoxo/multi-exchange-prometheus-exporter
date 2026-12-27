@@ -31,7 +31,11 @@ test("Prometheus gauge metadata, labels, spread, negative funding and final newl
 test("absolute funding and missing funding stay distinct from decimal zero", async () => {
   const text = await formatMetrics([
     { ...market, quote: { ...quote, funding: 0 } },
-    { venue: "kraken", symbol: "PF_XBTUSD", absoluteFunding: true, quote },
+    {
+      venue: "kraken",
+      symbol: "PF_XBTUSD",
+      quote: { ...quote, funding: undefined, fundingAbsolute: -0.0001 },
+    },
     { venue: "htx", symbol: "BTC-USDT", quote: { ...quote, funding: undefined } },
   ]);
   assert.match(text, /exchange_funding_rate\{venue="gateio",symbol="BTC_USDT"\} 0\n/);

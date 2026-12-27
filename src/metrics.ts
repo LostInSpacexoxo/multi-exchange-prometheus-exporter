@@ -22,10 +22,10 @@ export function formatMetrics(samples: Sample[]): Promise<string> {
   const rate = gauge("funding_rate", "Decimal funding rate at the venue's native interval.");
   const absolute = gauge("funding_absolute", "Absolute funding amount reported by the venue.");
 
-  for (const { venue, symbol, absoluteFunding, quote } of samples) {
+  for (const { venue, symbol, quote } of samples) {
     const labels = { venue, symbol };
     up.set(labels, quote ? 1 : 0);
-    fundingUp.set(labels, quote?.funding === undefined ? 0 : 1);
+    fundingUp.set(labels, (quote?.funding ?? quote?.fundingAbsolute) === undefined ? 0 : 1);
     if (!quote) continue;
     last.set(labels, quote.last);
     bid.set(labels, quote.bid);
@@ -34,9 +34,8 @@ export function formatMetrics(samples: Sample[]): Promise<string> {
     const midpoint = quote.bid + difference / 2;
     spread.set(labels, difference);
     spreadBps.set(labels, 10000 * (difference / midpoint));
-    if (quote.funding !== undefined) {
-      (absoluteFunding ? absolute : rate).set(labels, quote.funding);
-    }
+    if (quote.funding !== undefined) rate.set(labels, quote.funding);
+    if (quote.fundingAbsolute !== undefined) absolute.set(labels, quote.fundingAbsolute);
   }
   return registry.metrics();
 }

@@ -5,12 +5,12 @@ interface Quote<T> {
   bid: T;
   ask: T;
   funding?: T;
+  fundingAbsolute?: T;
 }
 
 interface Market {
   venue: string;
   symbol: string;
-  absoluteFunding?: boolean;
 }
 
 export interface Venue extends Market {
@@ -36,7 +36,11 @@ function normalize(raw: Quote<Field>): Quote<number> | undefined {
     return undefined;
   }
   const funding = numeric(raw.funding);
-  return { last, bid, ask, funding: Number.isFinite(funding) ? funding : undefined };
+  const fundingAbsolute = numeric(raw.fundingAbsolute);
+  const quote: Quote<number> = { last, bid, ask };
+  if (Number.isFinite(funding)) quote.funding = funding;
+  if (Number.isFinite(fundingAbsolute)) quote.fundingAbsolute = fundingAbsolute;
+  return quote;
 }
 
 async function sample({ read, ...market }: Venue, timeout: number): Promise<Sample> {

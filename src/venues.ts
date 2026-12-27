@@ -84,10 +84,15 @@ export const venues: Venue[] = [
   {
     venue: "kraken",
     symbol: "PF_XBTUSD",
-    absoluteFunding: true,
     async read(symbol) {
       const { ticker: t } = await kraken.getTicker({ symbol });
-      return { last: t.last, bid: t.bid, ask: t.ask, funding: t.fundingRate };
+      return {
+        last: t.last,
+        bid: t.bid,
+        ask: t.ask,
+        funding: t.relativeFundingRate,
+        fundingAbsolute: t.fundingRate,
+      };
     },
   },
   {
